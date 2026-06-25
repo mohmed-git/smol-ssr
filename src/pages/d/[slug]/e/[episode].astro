@@ -1,0 +1,89 @@
+---
+// SSR — on-demand rendering on Cloudflare edge
+export const prerender = false;
+
+import Base from '../../../../layouts/Base.astro';
+
+const { slug, episode } = Astro.params;
+
+// Parse episode param: "1-1" → season 1, episode 1
+const [seasonStr, epStr] = (episode ?? '').split('-');
+const seasonNum = parseInt(seasonStr ?? '', 10);
+const epNum = parseInt(epStr ?? '', 10);
+
+if (!slug || isNaN(seasonNum) || isNaN(epNum)) {
+  return new Response('Not found', { status: 404 });
+}
+
+// Fetch episode data from static JSON shard
+let data: any;
+try {
+  const dataUrl = new URL(`/_data/episodes/${slug}.json`, Astro.url);
+  const res = await fetch(dataUrl.toString());
+  if (!res.ok) return new Response('Not found', { status: 404 });
+  data = await res.json();
+} catch {
+  return new Response('Error loading data', { status: 500 });
+}
+
+// Find the matching episode
+const ep = (data.episodes ?? []).find(
+  (e: any) => e.season === seasonNum && e.episode === epNum
+);
+if (!ep) return new Response('Episode not found', { status: 404 });
+
+const prevEp = epNum > 1 ? `/d/${slug}/e/${seasonNum}-${epNum - 1}` : null;
+const nextEp = `/d/${slug}/e/${seasonNum}-${epNum + 1}`;
+const detailUrl = `/d/${slug}`;
+---
+<Base
+  title={`${data.title} — الموسم ${seasonNum} الحلقة ${epNum}`}
+  description={ep.description}
+>
+  <div style="margin-bottom: 0.5rem; display: flex; gap: 1rem;">
+    <a href="/" style="color: #f59e0b; text-decoration: none; font-size: 0.9rem;">← الرئيسية</a>
+    <a href={detailUrl} style="color: #888; text-decoration: none; font-size: 0.9rem;">📄 التفاصيل</a>
+  </div>
+
+  <div class="card" style="background: #111; border-color: #7c3aed55;">
+    <div class="meta">
+      <span class="badge badge-ssr">SSR</span>
+      <span class="badge" style="background:#1e1b4b; color:#a78bfa;">موسم {seasonNum}</span>
+      <span class="badge" style="background:#1e1b4b; color:#a78bfa;">حلقة {epNum}</span>
+      <span style="color: #666; font-size: 0.8rem;">⏱ {ep.duration} دقيقة</span>
+    </div>
+
+    <h1 style="font-size: 1.5rem; margin-bottom: 0.5rem;">{data.title}</h1>
+    <h2 style="font-size: 1.1rem; color: #a78bfa; margin-bottom: 1rem;">{ep.title}</h2>
+    <p style="line-height: 1.8; color: #bbb;">{ep.description}</p>
+
+    <!-- Fake player placeholder -->
+    <div style="
+      margin-top: 1.5rem;
+      background: #000;
+      border: 2px dashed #333;
+      border-radius: 8px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #444;
+      font-size: 2rem;
+    ">▶</div>
+
+    <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+      {prevEp && <a class="btn" style="background:#374151; color:#fff;" href={prevEp}>← الحلقة السابقة</a>}
+      <a class="btn" style="background:#374151; color:#fff;" href={nextEp}>الحلقة التالية →</a>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 1rem;">
+    <h2 style="color: #888; font-size: 0.85rem; margin-bottom: 0.5rem;">معلومات تقنية</h2>
+    <p style="color: #555; font-size: 0.8rem; font-family: monospace; line-height: 1.8;">
+      route: /d/{slug}/e/{episode}<br/>
+      render: SSR (prerender = false) — Cloudflare Worker<br/>
+      data: fetched from /_data/episodes/{slug}.json<br/>
+      rendered at: {new Date().toISOString()}
+    </p>
+  </div>
+</Base>

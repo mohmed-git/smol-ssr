@@ -1,0 +1,81 @@
+---
+// STATIC — prerendered at build time
+import Base from '../layouts/Base.astro';
+
+const titles = [
+  {
+    slug: 'breaking-bad',
+    title: 'بريكينج باد',
+    kind: 'مسلسل',
+    year: 2008,
+    rating: 9.5,
+    description: 'معلّم كيمياء يتحول إلى إمبراطور المخدرات بعد اكتشافه الإصابة بسرطان الرئة.',
+    route: '/d/breaking-bad',
+    episodeRoute: '/d/breaking-bad/e/1-1',
+  },
+  {
+    slug: 'inception',
+    title: 'إنسبشن',
+    kind: 'فيلم',
+    year: 2010,
+    rating: 8.8,
+    description: 'لص يتسلل إلى أعماق أحلام البشر لزرع فكرة داخل عقل رجل أعمال.',
+    route: '/n/inception',
+    episodeRoute: '/n/inception/e/1-1',
+  },
+  {
+    slug: 'attack-on-titan',
+    title: 'هجوم العمالقة',
+    kind: 'أنمي',
+    year: 2013,
+    rating: 9.0,
+    description: 'البشر يعيشون خلف جدران ضخمة حماية من العمالقة الآكلة للبشر.',
+    route: '/d/attack-on-titan',
+    episodeRoute: '/d/attack-on-titan/e/1-1',
+  },
+];
+---
+<Base title="Demo Hybrid SSR — الرئيسية">
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 1.8rem; margin-bottom: 0.5rem;">🎬 موقع تجريبي — Hybrid SSR</h1>
+    <p style="color: #888; font-size: 0.9rem;">
+      3 عناوين · صفحات التفاصيل <span class="badge badge-static">Static</span> · صفحات الحلقات <span class="badge badge-ssr">SSR</span>
+    </p>
+  </div>
+
+  <div style="display: grid; gap: 1rem;">
+    {titles.map(t => (
+      <div class="card">
+        <div class="meta">
+          <span class="badge badge-static">{t.kind}</span>
+          <span>⭐ {t.rating}</span>
+          <span>{t.year}</span>
+        </div>
+        <h2>{t.title}</h2>
+        <p>{t.description}</p>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+          <a class="btn" href={t.route}>📄 صفحة التفاصيل (Static)</a>
+          <a class="btn" style="background:#7c3aed; color:#fff;" href={t.episodeRoute}>▶ الحلقة الأولى (SSR)</a>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="card" style="margin-top: 2rem; background: #111; border-color: #333;">
+    <h2 style="font-size: 1rem; color: #f59e0b; margin-bottom: 0.75rem;">🗂 هيكل الملفات</h2>
+    <pre style="color: #888; font-size: 0.8rem; line-height: 1.8; overflow-x: auto;">
+src/pages/
+  d/[slug]/index.astro     → تفاصيل مسلسل/أنمي    (static)
+  d/[slug]/e/[ep].astro    → حلقة مسلسل/أنمي      (SSR ← prerender=false)
+  n/[slug]/index.astro     → تفاصيل فيلم           (static)
+  n/[slug]/e/[ep].astro    → تشغيل فيلم            (SSR ← prerender=false)
+
+public/_data/episodes/
+  breaking-bad.json
+  inception.json
+  attack-on-titan.json
+
+public/_routes.json        → يوجّه /d/*/e/* و /n/*/e/* للـ Worker
+    </pre>
+  </div>
+</Base>

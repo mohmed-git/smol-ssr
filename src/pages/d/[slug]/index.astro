@@ -1,0 +1,72 @@
+---
+// STATIC — prerendered at build time (default in output: 'static')
+import Base from '../../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  return [
+    {
+      params: { slug: 'breaking-bad' },
+      props: {
+        title: 'بريكينج باد',
+        kind: 'مسلسل',
+        year: 2008,
+        rating: 9.5,
+        genres: ['جريمة', 'دراما', 'إثارة'],
+        description:
+          'معلّم كيمياء يُدعى والتر وايت يكتشف إصابته بسرطان الرئة في المرحلة الثالثة. يبدأ في تصنيع الميثامفيتامين مع طالبه السابق جيسي بينكمان لتأمين مستقبل عائلته المالي. لكن الطريق يأخذه إلى عالم الجريمة المظلم.',
+        episodeRoute: '/d/breaking-bad/e/1-1',
+        seasons: 5,
+        episodes: 62,
+      },
+    },
+    {
+      params: { slug: 'attack-on-titan' },
+      props: {
+        title: 'هجوم العمالقة',
+        kind: 'أنمي',
+        year: 2013,
+        rating: 9.0,
+        genres: ['أكشن', 'فانتازيا', 'مغامرات'],
+        description:
+          'في عالم يسكنه بشر خلف جدران ضخمة بعيداً عن مخلوقات عملاقة تُدعى العمالقة، يكتشف الشاب إيرين ييغر وأصدقاؤه أن التهديد الحقيقي أعمق مما يظنون.',
+        episodeRoute: '/d/attack-on-titan/e/1-1',
+        seasons: 4,
+        episodes: 87,
+      },
+    },
+  ];
+}
+
+const { slug } = Astro.params;
+const { title, kind, year, rating, genres, description, episodeRoute, seasons, episodes } = Astro.props;
+---
+<Base title={`${title} — تفاصيل`} description={description}>
+  <div style="margin-bottom: 0.5rem;">
+    <a href="/" style="color: #f59e0b; text-decoration: none; font-size: 0.9rem;">← الرئيسية</a>
+  </div>
+
+  <div class="card" style="background: linear-gradient(135deg, #1a1a2e 0%, #1a1a1a 100%); border-color: #f59e0b33;">
+    <div class="meta">
+      <span class="badge badge-static">{kind}</span>
+      <span class="badge badge-static">Static</span>
+      <span>⭐ {rating}</span>
+      <span>{year}</span>
+      <span>{seasons} مواسم · {episodes} حلقة</span>
+    </div>
+    <h1 style="font-size: 2rem; margin-bottom: 1rem;">{title}</h1>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+      {genres.map(g => <span style="background:#2a2a2a; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.8rem;">{g}</span>)}
+    </div>
+    <p style="line-height: 1.8; color: #ccc; max-width: 65ch;">{description}</p>
+    <a class="btn" href={episodeRoute}>▶ شاهد الحلقة الأولى (SSR)</a>
+  </div>
+
+  <div class="card" style="margin-top: 1rem;">
+    <h2 style="color: #888; font-size: 0.85rem; margin-bottom: 0.5rem;">معلومات تقنية</h2>
+    <p style="color: #555; font-size: 0.8rem; font-family: monospace;">
+      route: /d/{slug}<br/>
+      render: static (prerender = true by default)<br/>
+      data: hardcoded in getStaticPaths()
+    </p>
+  </div>
+</Base>

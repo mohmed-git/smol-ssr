@@ -1,0 +1,14 @@
+{
+  "slug": "inception",
+  "title": "إنسبشن",
+  "kind": "movie",
+  "episodes": [
+    {
+      "season": 1,
+      "episode": 1,
+      "title": "الفيلم كاملاً",
+      "duration": 148,
+      "description": "لص يتسلل إلى أعماق أحلام البشر لسرقة أسرارهم."
+    }
+  ]
+}

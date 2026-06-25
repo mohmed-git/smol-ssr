@@ -1,0 +1,58 @@
+---
+// STATIC — prerendered at build time
+import Base from '../../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  return [
+    {
+      params: { slug: 'inception' },
+      props: {
+        title: 'إنسبشن',
+        kind: 'فيلم',
+        year: 2010,
+        rating: 8.8,
+        genres: ['خيال علمي', 'إثارة', 'أكشن'],
+        description:
+          'دوم كوب هو أمهر اللصوص في فن التجسس داخل العقل البشري. يُعرض عليه طمس جريمته الماضية من خلال زرع فكرة بدلاً من سرقتها، في مهمة تأخذه إلى أعماق طبقات الأحلام.',
+        watchRoute: '/n/inception/e/1-1',
+        duration: 148,
+        director: 'كريستوفر نولان',
+      },
+    },
+  ];
+}
+
+const { slug } = Astro.params;
+const { title, kind, year, rating, genres, description, watchRoute, duration, director } = Astro.props;
+---
+<Base title={`${title} — تفاصيل`} description={description}>
+  <div style="margin-bottom: 0.5rem;">
+    <a href="/" style="color: #f59e0b; text-decoration: none; font-size: 0.9rem;">← الرئيسية</a>
+  </div>
+
+  <div class="card" style="background: linear-gradient(135deg, #0f172a 0%, #1a1a1a 100%); border-color: #3b82f655;">
+    <div class="meta">
+      <span class="badge badge-static">{kind}</span>
+      <span class="badge badge-static">Static</span>
+      <span>⭐ {rating}</span>
+      <span>{year}</span>
+      <span>⏱ {duration} دقيقة</span>
+    </div>
+    <h1 style="font-size: 2rem; margin-bottom: 0.4rem;">{title}</h1>
+    <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.8rem;">إخراج: {director}</p>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+      {genres.map(g => <span style="background:#1e293b; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.8rem; color: #93c5fd;">{g}</span>)}
+    </div>
+    <p style="line-height: 1.8; color: #ccc; max-width: 65ch;">{description}</p>
+    <a class="btn" style="background: #2563eb;" href={watchRoute}>▶ شاهد الفيلم (SSR)</a>
+  </div>
+
+  <div class="card" style="margin-top: 1rem;">
+    <h2 style="color: #888; font-size: 0.85rem; margin-bottom: 0.5rem;">معلومات تقنية</h2>
+    <p style="color: #555; font-size: 0.8rem; font-family: monospace;">
+      route: /n/{slug}<br/>
+      render: static (prerender = true by default)<br/>
+      data: hardcoded in getStaticPaths()
+    </p>
+  </div>
+</Base>

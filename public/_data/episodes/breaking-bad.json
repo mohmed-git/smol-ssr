@@ -1,0 +1,14 @@
+{
+  "slug": "breaking-bad",
+  "title": "بريكينج باد",
+  "kind": "series",
+  "episodes": [
+    {
+      "season": 1,
+      "episode": 1,
+      "title": "البداية",
+      "duration": 58,
+      "description": "معلّم كيمياء يكتشف إصابته بالسرطان فيقرر تصنيع المخدرات لتأمين مستقبل عائلته."
+    }
+  ]
+}
